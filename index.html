@@ -1,0 +1,4132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CodinWalk Pro CRM - Complete Working</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div class="login-wrapper" id="loginWrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo"><img src="../images/codinwalk-logo.png" alt="logo" width="150px"></div>
+                <h1>CodinWalk Software</h1>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> Username / Email / Employee ID</label>
+                <input type="text" id="loginUsername" placeholder="Enter Email" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <div class="password-box">
+                    <input type="password" id="loginPassword" placeholder="Enter Password" autocomplete="new-password">
+
+                    <span class="toggle-password" onclick="togglePassword()">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </span>
+                </div>
+            </div>
+            <button class="login-btn" id="loginBtn"><i class="fas fa-arrow-right"></i> Login</button>
+            <p style="text-align:center; margin-top:15px;">
+                <a href="#" onclick="openForgotModal()">Forgot Password?</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appWrapper" class="app-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"><img src="../images/web-logo.svg" alt="logo" width="180px"></div>
+                <div class="dark-toggle" id="darkModeToggle"><i class="fas fa-moon"></i></div>
+            </div>
+            <div class="nav-items" id="navContainer"></div>
+        </div>
+
+        <div class="top-bar">
+            <div class="notification-bell" id="notificationBell">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notifBadge">0</span>
+            </div>
+            <div class="profile-badge" id="profileBtn">
+                <img id="profileAvatar" src="../images/default-user.png">
+                <span id="userName">User</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="profile-dropdown" id="profileDropdown">
+                <div style="text-align:center">
+                    <img id="dropdownAvatar" src="../images/default-user.png" width="40" height="40px"
+                        style="border-radius:50%; object-fit: cover;">
+                    <h4 id="dropdownName">User</h4>
+                    <p id="dropdownRole">Role</p>
+                </div>
+                <hr style="margin:1rem 0">
+                <button id="logoutBtn" class="btn-danger" style="width:100%"><i class="fas fa-sign-out-alt"></i>
+                    Logout</button>
+            </div>
+            <div class="notification-panel" id="notificationPanel">
+                <div style="padding:0.8rem; font-weight:700; border-bottom:1px solid var(--border)">🔔 Notifications
+                </div>
+                <div id="notifList" style="max-height:300px; overflow-y:auto"></div>
+            </div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div id="dashboardSection" class="tab-section">
+                <div class="stats-grid" id="dashboardStats"></div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Welcome</h2>
+                    </div>
+                    <p id="welcomeMsg"></p>
+                </div>
+            </div>
+
+            <div id="employeeSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-users"></i> Employee Management</h2>
+                        <button class="btn-primary" id="createEmployeeBtn"><i class="fas fa-plus"></i> Add
+                            Employee</button>
+                    </div>
+                    <input type="text" id="empSearch" class="search-box" placeholder="🔍 Search employee..."
+                        style="margin-bottom:1rem">
+                    <div style="overflow-x:auto">
+                        <table class="employee-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Password</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projectsSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-project-diagram"></i> Projects</h2>
+                        <button class="btn-primary" id="addProjectBtn"><i class="fas fa-plus"></i> New Project</button>
+                    </div>
+                    <input type="text" id="projectSearch" class="search-box" placeholder="🔍 Search project..."
+                        style="margin-bottom:1rem">
+                    <div style="overflow-x:auto">
+                        <table class="project-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Assigned To</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tasksSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tasks"></i> Tasks</h2>
+                        <button class="btn-primary" id="addTaskBtn"><i class="fas fa-plus"></i> New Task</button>
+                    </div>
+                    <input type="text" id="taskSearch" class="search-box" placeholder="🔍 Search task..."
+                        style="margin-bottom:1rem">
+                    <div style="overflow-x:auto">
+                        <table class="task-table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Project</th>
+                                    <th>Assigned To</th>
+                                    <th>Status</th>
+                                    <th>Hours Logged</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="attendanceSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-check"></i> Attendance</h2>
+                    </div>
+                    <div id="attendanceUI"></div>
+                </div>
+            </div>
+
+            <div id="leaveSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-umbrella-beach"></i> Leave Requests</h2>
+                    </div>
+                    <div id="leaveUI"></div>
+                </div>
+            </div>
+
+            <div id="timesheetSection" class="tab-section" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-clock"></i> Work Hours Log</h2>
+                    </div>
+                    <div id="timesheetUI">
+                        <div class="live-timer-box">
+
+                            <select id="liveTaskSelect"></select>
+
+                            <div id="liveTimerDisplay">
+                                00:00:00
+                            </div>
+
+                            <button class="btn-primary" id="startStopTimerBtn" onclick="toggleLiveTimer()">
+
+                                Start Timer
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-user-plus"></i> Add Employee</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="form-group">
+                <label>Employee Name</label>
+                <input type="text" id="empName">
+            </div>
+            <div class="form-group">
+                <label>Employee Email</label>
+                <input type="email" id="empEmail">
+            </div>
+            <div class="form-group">
+                <label>Employee Password</label>
+                <input type="password" id="empPassword">
+            </div>
+            <button class="btn-primary" id="saveEmployeeBtn">Create</button>
+            <button class="btn-secondary" id="closeEmpModal">Cancel</button>
+        </div>
+    </div>
+
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-plus-circle"></i> New Project</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="form-group">
+                <label>Project Name</label>
+                <input type="text" id="projectName">
+            </div>
+            <div class="form-group">
+                <label>Assign to</label>
+                <select id="projectAssignTo">
+                    <option value="">Select Employee</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="projectDueDate">
+            </div>
+            <button class="btn-primary" id="saveProjectBtn">Create</button>
+            <button class="btn-secondary" id="closeProjectModal">Cancel</button>
+        </div>
+    </div>
+
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-plus-circle"></i> New Task</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="form-group">
+                <label>Task Title</label>
+                <input type="text" id="taskTitle" placeholder="Task Title">
+            </div>
+            <div class="form-group">
+                <label>Project Name</label>
+                <select id="taskProject">
+                    <option value="">Select Project</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assign to</label>
+                <select id="taskAssignTo">
+                    <option value="">Select Employee</option>
+                </select>
+            </div>
+            <button class="btn-primary" id="saveTaskBtn">Create</button>
+            <button class="btn-secondary" id="closeTaskModal">Cancel</button>
+        </div>
+    </div>
+
+    <div id="leaveModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-calendar-alt"></i> Apply Leave</h3>
+            <span class="modal-close" onclick="closeModal(this)">
+                <i class="fas fa-times"></i>
+            </span>
+            <input type="date" id="leaveFrom">
+            <input type="date" id="leaveTo">
+            <textarea id="leaveReason" rows="3" placeholder="Reason"></textarea>
+            <button class="btn-primary" id="submitLeaveBtn">Submit</button>
+            <button class="btn-secondary" id="closeLeaveModal">Cancel</button>
+        </div>
+    </div>
+
+    <div id="workHoursModal" class="modal">
+
+        <div class="modal-content">
+
+            <h3>
+                <i class="fas fa-clock"></i>
+                Log Work Hours
+            </h3>
+
+            <span class="modal-close" onclick="closeModal(this)">
+                <i class="fas fa-times"></i>
+            </span>
+
+            <div class="input-group">
+                <label>Select Task</label>
+
+                <select id="workTaskSelect">
+                    <option value="">Select Task</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Date</label>
+
+                <input type="date" id="workDate">
+            </div>
+
+            <div class="input-group">
+                <label>Start Time</label>
+
+                <input type="time" id="workStartTime">
+            </div>
+
+            <div class="input-group">
+                <label>End Time</label>
+
+                <input type="time" id="workEndTime">
+            </div>
+
+            <div class="input-group">
+                <label>Description</label>
+
+                <textarea id="workDescription" rows="3" placeholder="Work description"></textarea>
+            </div>
+
+            <button class="btn-primary" id="saveWorkHoursBtn">
+                Submit Hours
+            </button>
+
+            <button class="btn-secondary" id="closeWorkModal">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="editTaskModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> Update Task Status</h3>
+            <span class="modal-close" onclick="closeModal(this)">
+                <i class="fas fa-times"></i>
+            </span>
+            <select id="editTaskStatus">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+            <button class="btn-primary" id="updateTaskStatusBtn">Update</button>
+            <button class="btn-secondary" id="closeEditModal">Cancel</button>
+        </div>
+    </div>
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <h3>Reset Password</h3>
+            <span class="modal-close" onclick="closeModal(this)">
+                <i class="fas fa-times"></i>
+            </span>
+
+            <div class="form-group">
+                <label>Enter Email</label>
+                <input type="text" id="forgotEmail">
+            </div>
+
+            <div class="password-box">
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPass">
+                </div>
+                <span class="toggle-password" onclick="toggleNewPass()">
+                    <i class="fas fa-eye" id="newEye"></i>
+                </span>
+            </div>
+
+            <button class="btn-primary" onclick="resetPassword()">Reset</button>
+            <button class="btn-secondary" onclick="closeForgot()">Cancel</button>
+
+        </div>
+    </div>
+
+    <div id="editEmployeeModal" class="modal">
+        <div class="modal-content">
+
+            <h3>Edit Employee</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <input type="hidden" id="editEmpId">
+
+            <div class="form-group">
+                <label>Employee Name</label>
+                <input type="text" id="editEmpName">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="editEmpEmail">
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="text" id="editEmpPassword" placeholder="New Password">
+            </div>
+
+            <button class="btn-primary" onclick="updateEmployee()">Update</button>
+            <button class="btn-secondary" onclick="closeEditEmp()">Cancel</button>
+
+        </div>
+    </div>
+
+    <div id="viewEmpModal" class="modal">
+        <div class="modal-content">
+
+            <h3>Employee Details</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <p id="viewData"></p>
+
+            <button class="btn-secondary" onclick="closeView()">Close</button>
+
+        </div>
+    </div>
+    <div id="notificationContainer"></div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+
+            <h3>Delete Employee?</h3>
+            <span class="modal-close" onclick="closeModal(this)">
+                <i class="fas fa-times"></i>
+            </span>
+            <p id="deleteEmpText"></p>
+
+            <button class="btn-danger" onclick="confirmDeleteEmployee()">Yes Delete</button>
+            <button class="btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+
+        </div>
+    </div>
+
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
+
+            <h3><i class="fas fa-edit"></i> Edit Project</h3>
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <input type="hidden" id="editProjectId">
+
+            <div class="form-group">
+                <label>Project Name</label>
+                <input type="text" id="editProjectName">
+            </div>
+
+            <div class="form-group">
+                <label>Assign to</label>
+                <select id="editProjectAssignTo">
+                    <option value="">Select Employee</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="editProjectDueDate">
+            </div>
+
+            <button class="btn-primary" onclick="updateProject()">
+                Update Project
+            </button>
+
+            <button id="closeEditProjectModal" class="btn-secondary">
+                Cancel
+            </button>
+
+        </div>
+    </div>
+
+    <div class="modal" id="deleteAttendanceModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2>Delete Attendance</h2>
+
+                <span class="close-modal" onclick="closeAttendanceDeleteModal()">
+
+                    <i class="fas fa-times"></i>
+
+                </span>
+
+            </div>
+
+            <p style="margin-bottom:20px;">
+                Are you sure you want to delete this attendance?
+            </p>
+
+            <div style="display:flex; gap:10px;">
+
+                <button class="btn-danger" onclick="confirmDeleteAttendance()">
+
+                    Delete
+
+                </button>
+
+                <button class="btn-secondary" onclick="closeAttendanceDeleteModal()">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal" id="viewLeaveModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h2>Leave Details</h2>
+
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="leaveViewContent"></div>
+
+        </div>
+
+    </div>
+
+    <div class="modal" id="editWorkModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h3>Edit Work Hours</h3>
+
+                <button class="modal-close" onclick="
+document.getElementById('editWorkModal').classList.remove('active');
+document.body.classList.remove('modal-open');
+">
+                    ✖
+                </button>
+
+            </div>
+
+            <input type="hidden" id="editWorkId">
+
+            <div class="form-group">
+
+                <label>Project</label>
+
+                <select id="editWorkTask">
+
+                    <option value="">
+                        Select Project
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Date</label>
+
+                <input type="date" id="editWorkDate">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Start Time</label>
+
+                <input type="time" id="editWorkStartTime">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>End Time</label>
+
+                <input type="time" id="editWorkEndTime">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Hours</label>
+
+                <input type="number" id="editWorkHours">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Description</label>
+
+                <textarea id="editWorkDescription"></textarea>
+
+            </div>
+
+            <button class="btn-primary" onclick="updateWorkHour()">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="delete-popup" id="deletePopup">
+
+        <div class="delete-box">
+
+            <h3>Confirm Delete</h3>
+
+            <p id="deletePopupText">
+                Are you sure you want to delete?
+            </p>
+
+            <div class="delete-actions">
+
+                <button class="cancel-btn" onclick="closeDeletePopup()">
+                    Cancel
+                </button>
+
+                <button class="confirm-btn" onclick="confirmDeleteAction()">
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="modal" id="viewWorkModal">
+
+        <div class="modal-content">
+
+            <span class="modal-close" onclick="closeWorkView()">
+                &times;
+            </span>
+
+            <div id="viewWorkContent"></div>
+
+        </div>
+
+    </div>
+    <script>
+        // ============ DATA STORES ============
+        let notifications = [];
+        let employees = [];
+        let projects = [];
+        let tasks = [];
+        let attendances = [];
+        let leaves = [];
+        let workHours = [];
+
+        let liveStartTime = null;
+        let liveInterval = null;
+        let liveSeconds = 0;
+        let liveTimerInterval = null;
+        let timerStartTime = null;
+        let selectedTaskId = null;
+        let elapsedSeconds = 0;
+        let liveStatusInterval = null;
+        let editingAttendanceId = null;
+        let deletingAttendanceId = null;
+        let currentUser = null;
+        let editingTaskId = null;
+
+        function togglePassword() {
+            var pass = document.getElementById("loginPassword");
+            var icon = document.getElementById("eyeIcon");
+
+            if (pass.type === "password") {
+                pass.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                pass.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        function toggleNewPass() {
+
+            let pass = document.getElementById("newPass");
+            let eye = document.getElementById("newEye");
+
+            if (pass.type === "password") {
+                pass.type = "text";
+                eye.classList.remove("fa-eye");
+                eye.classList.add("fa-eye-slash");
+            } else {
+                pass.type = "password";
+                eye.classList.remove("fa-eye-slash");
+                eye.classList.add("fa-eye");
+            }
+        }
+
+        function openForgotModal() {
+            document.getElementById('forgotModal').classList.add('active');
+        }
+
+        function closeForgot() {
+            document.getElementById('forgotModal').classList.remove('active');
+        }
+
+        async function resetPassword() {
+
+            let email = document.getElementById("forgotEmail").value.trim();
+            let pass = document.getElementById("newPass").value.trim();
+
+            if (!email || !pass) {
+                showNotification("Fill all fields", "error");
+                return;
+            }
+
+            if (email === "admin@gmail.com") {
+
+                localStorage.setItem("adminPass", pass);
+
+                showNotification("Admin Password Changed", "success");
+                document.getElementById("forgotModal").classList.remove("active");
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from("employees")
+                .update({ password: pass })
+                .eq("email", email)
+                .select();
+
+            if (data.length === 0) {
+                showNotification("Email not found", "error");
+                return;
+            }
+
+            showNotification("Password Changed", "success");
+            document.getElementById("forgotModal").classList.remove("active");
+        }
+
+        function getEmployeeName(id) {
+            for (var i = 0; i < employees.length; i++) {
+                if (Number(employees[i].id) === Number(id)) {
+                    return employees[i].name;
+                }
+            }
+            return 'Unknown';
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+
+            if (!container) {
+                console.warn('Notification container missing');
+                return;
+            }
+
+            const notif = document.createElement('div');
+            notif.classList.add('notification', type);
+            notif.innerText = message;
+
+            container.appendChild(notif);
+
+            // show animation
+            setTimeout(() => {
+                notif.classList.add('show');
+            }, 100);
+
+            // auto remove
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        function addNotification(text) {
+
+            notifications.unshift({
+                id: Date.now(),
+                text: text,
+                time: new Date().toLocaleString(),
+                read: false
+            });
+
+            updateNotificationBadge();
+            renderNotificationList();
+        }
+
+        function updateNotificationBadge() {
+
+            const badge =
+                document.getElementById('notificationBadge');
+
+            if (!badge) return;
+
+            badge.innerText = notifications.length;
+
+            badge.style.display =
+                notifications.length > 0
+                    ? 'block'
+                    : 'none';
+        }
+
+        function renderNotificationList() {
+
+            const notifList =
+                document.getElementById('notifList');
+
+            if (!notifList) return;
+
+            notifList.innerHTML = '';
+
+            if (notifications.length === 0) {
+
+                notifList.innerHTML =
+                    `<div style="padding:10px;">
+                No notifications
+            </div>`;
+
+                return;
+            }
+
+            notifications.forEach(notif => {
+
+                notifList.innerHTML += `
+            <div style="
+                padding:10px;
+                border-bottom:1px solid #eee;
+            ">
+                ${notif.title}
+            </div>
+        `;
+            });
+        }
+
+        window.markNotificationRead = function (id) {
+            for (var i = 0; i < notifications.length; i++) {
+                if (notifications[i].id === id) {
+                    notifications[i].read = true;
+                    break;
+                }
+            }
+            updateNotificationBadge();
+            renderNotificationList();
+        };
+
+
+
+        function updateTaskDropdownForEmployee() {
+            var taskSelect = document.getElementById('workTaskSelect');
+            if (!taskSelect) return;
+            if (currentUser && currentUser.role !== 'admin') {
+                var html = '<option value="">Select Task</option>';
+                for (var i = 0; i < tasks.length; i++) {
+                    if (Number(tasks[i].assignedTo) === Number(currentUser.id)) {
+                        html += '<option value="' + tasks[i].id + '">' + tasks[i].title + ' (' + tasks[i].projectName + ')</option>';
+                    }
+                }
+                taskSelect.innerHTML = html;
+            } else if (currentUser && currentUser.role === 'admin') {
+                var html = '<option value="">Select Task</option>';
+                for (var i = 0; i < tasks.length; i++) {
+                    html += '<option value="' + tasks[i].id + '">' + tasks[i].title + ' (' + tasks[i].projectName + ')</option>';
+                }
+                taskSelect.innerHTML = html;
+            }
+        }
+
+        function applyRoleRestrictions() {
+            var isAdmin = (currentUser && currentUser.role === 'admin');
+            var addProjectBtn = document.getElementById('addProjectBtn');
+            var addTaskBtn = document.getElementById('addTaskBtn');
+            if (addProjectBtn) {
+                addProjectBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+            }
+            if (addTaskBtn) {
+                addTaskBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+            }
+        }
+
+        function refreshUI() {
+
+            if (!currentUser) return;
+
+            console.log("Tasks:", tasks);
+
+            document.getElementById('userName').innerText = currentUser.name;
+
+            console.log("Tasks:", tasks);
+            if (!currentUser) return;
+
+            document.getElementById('userName').innerText = currentUser.name;
+            document.getElementById('dropdownName').innerText = currentUser.name;
+            document.getElementById('dropdownRole').innerText = (currentUser.role === 'admin') ? 'Administrator' : 'Employee';
+
+            var welcomeMsg = document.getElementById('welcomeMsg');
+            if (welcomeMsg) {
+                if (currentUser.role === 'admin') {
+                    welcomeMsg.innerHTML = 'Welcome Admin! You have full control to manage employees, projects, tasks, and view all data.';
+                } else {
+                    welcomeMsg.innerHTML = 'Welcome ' + currentUser.name + '! You can view your projects, update task status, mark attendance, apply leaves, and log work hours. (Only Admin can create projects/tasks)';
+                }
+            }
+
+            // Dashboard Stats
+            var statsDiv = document.getElementById('dashboardStats');
+            if (statsDiv) {
+                if (currentUser.role === 'admin') {
+                    var totalHours = 0;
+                    for (var i = 0; i < workHours.length; i++) totalHours += workHours[i].hours;
+                    statsDiv.innerHTML = '<div class="stat-card"><h3>' + employees.length + '</h3><p>Employees</p></div>' +
+                        '<div class="stat-card"><h3>' + projects.length + '</h3><p>Projects</p></div>' +
+                        '<div class="stat-card"><h3>' + tasks.length + '</h3><p>Tasks</p></div>' +
+                        '<div class="stat-card"><h3>' + totalHours + '</h3><p>Total Hours</p></div>';
+                } else {
+                    var myTasksCount = 0;
+                    var myProjectsCount = 0;
+                    var myHours = 0;
+                    for (var i = 0; i < tasks.length; i++) if (tasks[i].assignedTo === currentUser.id) myTasksCount++;
+                    for (var i = 0; i < projects.length; i++) if (Number(projects[i].assignedTo) === Number(currentUser.id)) myProjectsCount++;
+                    for (var i = 0; i < workHours.length; i++) if (workHours[i].userId === currentUser.id) myHours += workHours[i].hours;
+                    statsDiv.innerHTML = '<div class="stat-card"><h3>' + myProjectsCount + '</h3><p>My Projects</p></div>' +
+                        '<div class="stat-card"><h3>' + myTasksCount + '</h3><p>My Tasks</p></div>' +
+                        '<div class="stat-card"><h3>' + myHours + '</h3><p>Total Hours</p></div>';
+                }
+            }
+
+            // Employee Table (Admin only)
+            if (currentUser.role === 'admin') {
+                var searchValue = document.getElementById('empSearch');
+                var search = searchValue ? searchValue.value.toLowerCase() : '';
+                var filtered = [];
+                for (var i = 0; i < employees.length; i++) {
+                    if (employees[i].name.toLowerCase().indexOf(search) > -1 || String(employees[i].id).toLowerCase().indexOf(search) > -1) {
+                        filtered.push(employees[i]);
+                    }
+                }
+                var empHtml = '';
+
+                for (var i = 0; i < filtered.length; i++) {
+                    var emp = filtered[i];
+
+                    let actionBtn = "";
+
+                    if (emp.status === "suspended") {
+                        actionBtn =
+                            '<button class="btn-primary restoreEmp" data-id="' + emp.id + '">Reinstate</button>';
+                    } else {
+                        actionBtn =
+                            '<button class="btn-danger suspendEmp" data-id="' + emp.id + '">Suspend</button>';
+                    }
+
+                    empHtml += '<tr>' +
+                        '<td>' + (i + 1) + '</td>' +
+                        '<td>' + emp.name + '</td>' +
+                        '<td>' + emp.email + '</td>' +
+                        '<td>••••••</td>' +
+
+                        '<td>' +
+
+                        '<button class="btn-secondary viewEmp" data-id="' + emp.id + '">View</button> ' +
+
+                        '<button class="btn-edit editEmp" data-id="' + emp.id + '">' +
+                        '<i class="fas fa-edit"></i></button> ' +
+
+                        actionBtn +
+
+                        ' <button class="btn-danger deleteEmp" data-id="' + emp.id + '">' +
+                        '<i class="fas fa-trash"></i></button>' +
+
+                        '</td>' +
+                        '</tr>';
+                }
+
+                /* 🔥 sabse important line */
+                document.getElementById('employeeList').innerHTML = empHtml;
+
+                /* Delete button */
+                document.querySelectorAll('.deleteEmp').forEach(btn => {
+                    btn.onclick = function () {
+                        askDeleteEmployee(this.dataset.id);
+                    };
+                });
+
+                document.querySelectorAll('.viewEmp').forEach(btn => {
+                    btn.onclick = function () {
+                        viewEmployee(this.dataset.id);
+                    };
+                });
+
+                document.querySelectorAll('.suspendEmp').forEach(btn => {
+                    btn.onclick = function () {
+                        suspendEmployee(this.dataset.id);
+                    };
+                });
+
+                document.querySelectorAll('.restoreEmp').forEach(btn => {
+                    btn.onclick = function () {
+                        reinstateEmployee(this.dataset.id);
+                    };
+                });
+
+                /* Edit button */
+                document.querySelectorAll('.editEmp').forEach(btn => {
+                    btn.onclick = function () {
+                        editEmployee(this.dataset.id);
+                    };
+                });
+            }
+
+            // Projects List
+            var projSearchVal = document.getElementById('projectSearch');
+            var projSearch = projSearchVal ? projSearchVal.value.toLowerCase() : '';
+            var filteredProjects = [];
+            for (var i = 0; i < projects.length; i++) {
+                if (currentUser.role !== 'admin' && Number(projects[i].assignedTo) !== Number(currentUser.id)) continue;
+                if (projects[i].name.toLowerCase().indexOf(projSearch) > -1) {
+                    filteredProjects.push(projects[i]);
+                }
+            }
+            var projHtml = '';
+
+            for (var i = 0; i < filteredProjects.length; i++) {
+                var p = filteredProjects[i];
+
+                projHtml += '<tr>' +
+                    '<td>' + p.id + '</td>' +
+                    '<td>' + p.name + '</td>' +
+                    '<td>' + getEmployeeName(p.assignedTo) + '</td>' +
+                    '<td>' + p.dueDate + '</td>' +
+                    '<td><span class="badge badge-success">' + p.status + '</span></td>' +
+                    '<td>';
+
+                if (currentUser.role === 'admin') {
+                    projHtml +=
+                        '<button class="btn-edit editProj" data-id="' + p.id + '">' +
+                        '<i class="fas fa-edit"></i>' +
+                        '</button> ' +
+
+                        '<button class="btn-danger deleteProj" data-id="' + p.id + '">' +
+                        '<i class="fas fa-trash"></i>' +
+                        '</button>';
+                } else {
+                    projHtml += '<span class="badge">View Only</span>';
+                }
+
+                projHtml += '</td></tr>';
+            }
+
+            document.getElementById('projectList').innerHTML = projHtml;
+
+            if (currentUser.role === 'admin') {
+                var editProjBtns = document.querySelectorAll('.editProj');
+                for (var i = 0; i < editProjBtns.length; i++) {
+                    editProjBtns[i].addEventListener('click', function () { editProject(this.getAttribute('data-id')); });
+                }
+                var delProjBtns = document.querySelectorAll('.deleteProj');
+                for (var i = 0; i < delProjBtns.length; i++) {
+                    delProjBtns[i].addEventListener('click', function () { deleteProject(this.getAttribute('data-id')); });
+                }
+            }
+
+            // Tasks List
+            var taskSearchVal = document.getElementById('taskSearch');
+            var taskSearch = taskSearchVal ? taskSearchVal.value.toLowerCase() : '';
+            var filteredTasks = [];
+            for (var i = 0; i < tasks.length; i++) {
+                if (currentUser.role !== 'admin' && Number(tasks[i].assignedTo) !== Number(currentUser.id)) continue;
+                if (tasks[i].title.toLowerCase().indexOf(taskSearch) > -1) {
+                    filteredTasks.push(tasks[i]);
+                }
+            }
+            var taskHtml = '';
+            for (var i = 0; i < filteredTasks.length; i++) {
+                var t = filteredTasks[i];
+                var taskHours = 0;
+                for (var j = 0; j < workHours.length; j++) {
+                    if (Number(workHours[j].taskId) === Number(t.id)) taskHours += workHours[j].hours;
+                }
+                taskHtml += '<tr>' +
+                    '<td>' + t.title + '</td>' +
+                    '<td>' + t.projectName + '</td>' +
+                    '<td>' + getEmployeeName(t.assignedTo) + '</td>' +
+                    '<td><span class="badge ' + (t.status === 'Completed' ? 'badge-success' : 'badge-warning') + '">' + t.status + '</span></td>' +
+                    '<td>' + taskHours + ' hrs</td>' +
+                    '<td>';
+                if (currentUser.role === 'admin' || t.assignedTo === currentUser.id) {
+                    taskHtml += '<button class="btn-edit updateTaskBtn" data-id="' + t.id + '"><i class="fas fa-sync-alt"></i> Update Status</button>';
+                }
+                if (currentUser.role === 'admin') {
+                    taskHtml += '<button class="btn-danger deleteTask" data-id="' + t.id + '"><i class="fas fa-trash"></i></button>';
+                }
+                taskHtml += '</td></tr>';
+            }
+            document.getElementById('taskList').innerHTML = taskHtml;
+
+            var updateBtns = document.querySelectorAll('.updateTaskBtn');
+            for (var i = 0; i < updateBtns.length; i++) {
+                updateBtns[i].addEventListener('click', function () { openEditTaskModal(this.getAttribute('data-id')); });
+            }
+            if (currentUser.role === 'admin') {
+                var delTaskBtns = document.querySelectorAll('.deleteTask');
+                for (var i = 0; i < delTaskBtns.length; i++) {
+                    delTaskBtns[i].addEventListener('click', function () { deleteTask(this.getAttribute('data-id')); });
+                }
+            }
+
+            renderAttendanceUI();
+            renderLeaveUI();
+            renderTimesheetUI();
+
+            updateEmployeeDropdowns();
+            updateTaskDropdownForEmployee();
+            applyRoleRestrictions();
+        }
+        function viewEmployee(id) {
+
+            let emp = employees.find(e => e.id == id);
+
+            if (!emp) return;
+
+            let statusClass =
+                emp.status === "suspended"
+                    ? "status-rejected"
+                    : "status-approved";
+
+            document.getElementById("viewData").innerHTML = `
+
+        <div class="employee-view-card">
+
+            <div class="employee-top">
+
+                <div class="employee-avatar">
+
+                    ${emp.name.charAt(0).toUpperCase()}
+
+                </div>
+
+                <div>
+
+                    <h2>${emp.name}</h2>
+
+                    <p>
+                        Employee Profile Details
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="employee-info-grid">
+
+                <div class="employee-info-box">
+
+                    <span>Employee ID</span>
+
+                    <h4>${emp.id}</h4>
+
+                </div>
+
+                <div class="employee-info-box">
+
+                    <span>Email Address</span>
+
+                    <h4>${emp.email}</h4>
+
+                </div>
+
+                <div class="employee-info-box">
+
+                    <span>Account Status</span>
+
+                    <div class="status-badge ${statusClass}">
+                        ${emp.status || 'active'}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="employee-password-box">
+
+                <h3>Password</h3>
+
+                <p>
+                    ••••••••
+                </p>
+
+            </div>
+
+        </div>
+        `;
+
+            document.getElementById("viewEmpModal")
+                .classList.add("active");
+        }
+        function closeView() {
+            document.getElementById("viewEmpModal").classList.remove("active");
+        }
+
+        async function suspendEmployee(id) {
+
+            const { data, error } = await supabaseClient
+                .from("employees")
+                .update({ status: "suspended" })
+                .eq("id", id)
+                .select();   // 🔥 THIS IS IMPORTANT
+
+            console.log("DATA:", data);
+            console.log("ERROR:", error);
+
+            if (!error) {
+                showNotification("Employee Suspended", "success");
+                await fetchEmployees();
+            } else {
+                showNotification(error.message, "error");
+            }
+        }
+
+        function updateProjectDropdown() {
+
+            const projectSelect = document.getElementById('taskProject');
+
+            if (!projectSelect) return;
+
+            projectSelect.innerHTML =
+                '<option value="">Select Project</option>';
+
+            projects.forEach(project => {
+
+                projectSelect.innerHTML += `
+                <option value="${project.name}">
+                    ${project.name}
+                </option>
+            `;
+            });
+        }
+
+        async function checkLiveStatus() {
+
+            if (!currentUser || currentUser.role === "admin") return;
+
+            const { data } = await supabaseClient
+                .from("employees")
+                .select("status")
+                .eq("id", currentUser.id)
+                .single();
+
+            if (!data) return;
+
+            // 🚫 अगर suspend कर दिया
+            if (data.status === "suspended") {
+                showSuspendedUI();
+            }
+
+            // ✅ अगर वापस active किया
+            if (data.status === "active") {
+                // अगर already suspended screen पर है तो reload कर
+                const main = document.getElementById("mainContent");
+
+                if (main && main.innerHTML.includes("suspended")) {
+                    location.reload();
+                }
+            }
+        }
+
+        async function reinstateEmployee(id) {
+
+            const { data, error } = await supabaseClient
+                .from("employees")
+                .update({ status: "active" })
+                .eq("id", id)
+                .select();
+
+            console.log("DATA:", data);
+            console.log("ERROR:", error);
+
+            if (!error) {
+                showNotification("Employee Activated", "success");
+                await fetchEmployees();
+            } else {
+                showNotification(error.message, "error");
+            }
+        }
+
+        function renderAttendanceUI() {
+            var attDiv = document.getElementById('attendanceUI');
+            if (!attDiv) return;
+            var today = new Date().toISOString().split('T')[0];
+
+            if (currentUser.role === 'admin') {
+                var empOptions = '<option value="">Select Employee</option>';
+                for (var i = 0; i < employees.length; i++) {
+                    empOptions += '<option value="' + employees[i].id + '">' + employees[i].name + '</option>';
+                }
+                var attRows = '';
+                for (var i = 0; i < attendances.length; i++) {
+                    var a = attendances[i];
+                    var empName = a.userId;
+                    for (var j = 0; j < employees.length; j++) {
+                        if (Number(employees[j].id) === Number(a.userId)) { empName = employees[j].name; break; }
+                    }
+                    attRows += `
+    <tr>
+        <td>${empName}</td>
+        <td>${a.date}</td>
+        <td>${a.time || '09:00'}</td>
+
+    <td>
+
+        <button class="btn-edit editAttendance"
+                data-id="${a.id}">
+
+            <i class="fas fa-edit"></i>
+
+        </button>
+
+        <button class="btn-danger deleteAttendance"
+                data-id="${a.id}">
+
+            <i class="fas fa-trash"></i>
+
+        </button>
+
+    </td>
+    </tr>
+    `;
+                }
+                attDiv.innerHTML = '<select id="attendanceSelect" style="padding:0.5rem; border-radius:0.5rem; margin-right:0.5rem">' + empOptions + '</select>' +
+                    '<button class="btn-primary" id="markAttendanceBtn"><i class="fas fa-check"></i> Mark Present</button>' +
+                    '<div style="margin-top:1rem; overflow-x:auto">' +
+                    '<table><thead><tr><th>Employee</th><th>Date</th><th>Time</th><th>Action</th></tr></thead><tbody>' + attRows + '</tbody></table>' +
+                    '</div>';
+
+                document.querySelectorAll('.editAttendance')
+                    .forEach(btn => {
+
+                        btn.addEventListener('click', function () {
+
+                            editAttendance(this.dataset.id);
+
+                        });
+
+                    });
+
+                document.querySelectorAll('.deleteAttendance')
+                    .forEach(btn => {
+
+                        btn.addEventListener('click', function () {
+
+                            deleteAttendance(this.dataset.id);
+
+                        });
+
+                    });
+                var markBtn = document.getElementById('markAttendanceBtn');
+                if (markBtn) {
+                    markBtn.addEventListener('click', async function () {
+
+                        const userId = document.getElementById('attendanceSelect').value;
+
+                        if (!userId) {
+                            showNotification('Select employee', 'error');
+                            return;
+                        }
+
+                        const today = new Date().toISOString().split('T')[0];
+                        const now = new Date().toLocaleTimeString();
+
+                        const { data, error } = await supabaseClient
+                            .from('attendance')
+                            .insert([{
+                                user_id: Number(userId),
+                                date: today,
+                                time: now
+                            }])
+                            .select();
+
+                        if (error) {
+                            console.log(error);
+                            showNotification(error.message, 'error');
+                            return;
+                        }
+
+                        document.querySelectorAll('.editAttendance')
+                            .forEach(btn => {
+
+                                btn.onclick = function () {
+
+                                    editAttendance(this.dataset.id);
+
+                                };
+
+                            });
+
+                        document.querySelectorAll('.deleteAttendance')
+                            .forEach(btn => {
+
+                                btn.addEventListener('click', function () {
+
+                                    deleteAttendance(this.dataset.id);
+
+                                });
+
+                            });
+
+
+                        showNotification('Attendance Saved in DB', 'success');
+
+                        await fetchAttendance();
+                    });
+                }
+            } else {
+                var alreadyMarked = false;
+                for (var i = 0; i < attendances.length; i++) {
+                    if (attendances[i].userId === currentUser.id && attendances[i].date === today) { alreadyMarked = true; break; }
+                }
+                var myAttRows = '';
+                for (var i = 0; i < attendances.length; i++) {
+                    if (attendances[i].userId === currentUser.id) {
+                        myAttRows += '<tr><td>' + attendances[i].date + '</td><td>' + (attendances[i].time || '09:00') + '</td></tr>';
+                    }
+                }
+                attDiv.innerHTML = (!alreadyMarked ? '<button class="btn-primary" id="selfAttendanceBtn"><i class="fas fa-check-circle"></i> Mark My Attendance</button><br><br>' : '<p>✅ Already marked for ' + today + '</p>') +
+                    '<h4>My Attendance History</h4>' +
+                    '<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th></tr></thead><tbody>' + myAttRows + '</tbody></table></div>';
+                var selfBtn = document.getElementById('selfAttendanceBtn');
+                if (selfBtn) {
+                    selfBtn.addEventListener('click', async function () {
+
+                        const { error } = await supabaseClient
+                            .from('attendance')
+                            .insert([{
+                                user_id: Number(currentUser.id),
+                                date: today,
+                                time: new Date().toLocaleTimeString()
+                            }]);
+
+                        if (!error) {
+
+                            showNotification('Attendance marked!', 'success');
+
+                            fetchAttendance();
+
+                        } else {
+
+                            showNotification(error.message, 'error');
+
+                        }
+                    });
+                }
+            }
+        }
+
+        function renderLeaveUI() {
+            var leaveDiv = document.getElementById('leaveUI');
+            if (!leaveDiv) return;
+
+            if (currentUser.role === 'admin') {
+                var pendingRows = '';
+                for (var i = 0; i < leaves.length; i++) {
+                    if (leaves[i].status === 'pending') {
+                        var empName = leaves[i].userId;
+                        for (var j = 0; j < employees.length; j++) {
+                            if (employees[j].id === leaves[i].userId) { empName = employees[j].name; break; }
+                        }
+                        pendingRows += '<tr>' +
+                            '<td>' + empName + '</td>' +
+                            '<td>' + leaves[i].fromDate + '</td>' +
+                            '<td>' + leaves[i].toDate + '</td>' +
+                            '<td>' +
+                            (
+                                leaves[i].reason.length > 25
+                                    ? leaves[i].reason.substring(0, 25) + '...'
+                                    : leaves[i].reason
+                            ) +
+                            '</td>' +
+                            '<td><button class="btn-primary approveLeave" data-id="' + leaves[i].id + '">Approve</button> <button class="btn-danger rejectLeave" data-id="' + leaves[i].id + '">Reject</button></td>' +
+                            '</tr>';
+                    }
+                }
+                var allRows = '';
+                for (var i = 0; i < leaves.length; i++) {
+                    var empName = leaves[i].userId;
+                    for (var j = 0; j < employees.length; j++) {
+                        if (employees[j].id === leaves[i].userId) { empName = employees[j].name; break; }
+                    }
+                    allRows += `
+    <tr>
+        <td>${empName}</td>
+        <td>${leaves[i].fromDate} to ${leaves[i].toDate}</td>
+        <td>
+            <span class="badge">
+                ${leaves[i].status}
+            </span>
+        </td>
+        <td>
+            ${leaves[i].reason.length > 25
+                            ? leaves[i].reason.substring(0, 25) + '...'
+                            : leaves[i].reason}
+        </td>
+        <td>
+            <button class="view-btn viewLeaveBtn"
+                    data-id="${leaves[i].id}">
+                View
+            </button>
+        </td>
+    </tr>
+    `;
+                }
+                leaveDiv.innerHTML = `
+
+    <div class="leave-tabs">
+
+        <button class="leaveTabBtn active"
+                onclick="switchLeaveTab('pending')">
+
+            Pending
+
+        </button>
+
+        <button class="leaveTabBtn"
+                onclick="switchLeaveTab('all')">
+
+            All Leaves
+
+        </button>
+
+    </div>
+
+    <div id="pendingLeaveSection">
+
+        <div style="overflow-x:auto">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${pendingRows}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div id="allLeaveSection"
+        style="display:none;">
+
+        <div style="overflow-x:auto">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Dates</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${allRows}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+    `;
+
+                document.querySelectorAll('.viewLeaveBtn')
+                    .forEach(btn => {
+
+                        btn.addEventListener('click', function () {
+
+                            viewLeave(this.dataset.id);
+
+                        });
+
+                    });
+
+                var approveBtns = document.querySelectorAll('.approveLeave');
+                for (var i = 0; i < approveBtns.length; i++) {
+                    approveBtns[i].addEventListener('click', async function () {
+                        var id = parseInt(this.getAttribute('data-id'));
+
+                        const { error } = await supabaseClient
+                            .from('leaves')
+                            .update({ status: 'approved' })
+                            .eq('id', id);
+
+                        if (!error) {
+                            const leave = leaves.find(l => l.id == id);
+
+                            await supabaseClient
+                                .from('notifications')
+                                .insert([{
+                                    user_id: leave.userId,
+                                    message: '✅ Your leave request has been approved',
+                                    type: 'success'
+                                }]);
+
+                            showNotification('Leave approved', 'success');
+                            fetchLeaves(); // 🔥 DB se reload
+                        } else {
+                            showNotification(error.message, 'error');
+                        }
+                    });
+                }
+                var rejectBtns = document.querySelectorAll('.rejectLeave');
+                for (var i = 0; i < rejectBtns.length; i++) {
+                    rejectBtns[i].addEventListener('click', async function () {
+                        var id = parseInt(this.getAttribute('data-id'));
+
+                        const { error } = await supabaseClient
+                            .from('leaves')
+                            .update({ status: 'rejected' })
+                            .eq('id', id);
+
+                        if (!error) {
+
+                            const leave = leaves.find(l => l.id == id);
+
+                            await supabaseClient
+                                .from('notifications')
+                                .insert([{
+                                    user_id: leave.userId,
+                                    message: '❌ Your leave request has been rejected',
+                                    type: 'error'
+                                }]);
+
+                            showNotification('Leave rejected', 'warning');
+                            fetchLeaves(); // 🔥 reload
+                        } else {
+                            showNotification(error.message, 'error');
+                        }
+                    });
+                }
+            } else {
+                var myLeaveRows = '';
+                for (var i = 0; i < leaves.length; i++) {
+                    if (leaves[i].userId === currentUser.id) {
+                        myLeaveRows += '<tr><td>' + leaves[i].fromDate + '</td><td>' + leaves[i].toDate + '</td><td>' + leaves[i].reason + '</td>' +
+                            '<td><span class="badge ' + (leaves[i].status === 'approved' ? 'badge-success' : (leaves[i].status === 'pending' ? 'badge-warning' : 'badge-danger')) + '">' + leaves[i].status + '</span></td></tr>';
+                    }
+                }
+                leaveDiv.innerHTML = '<button class="btn-primary" id="applyLeaveBtn"><i class="fas fa-plus"></i> Apply for Leave</button>' +
+                    '<div style="margin-top:1rem; overflow-x:auto"><table><thead><tr><th>From</th><th>To</th><th>Reason</th><th>Status</th></tr></thead><tbody>' + myLeaveRows + '</tbody></table></div>';
+                var applyBtn = document.getElementById('applyLeaveBtn');
+                if (applyBtn) {
+                    applyBtn.addEventListener('click', function () { document.getElementById('leaveModal').classList.add('active'); });
+                }
+            }
+        }
+
+        let deleteFunction = null;
+        let deleteId = null;
+
+        function openDeletePopup(message, callback, id) {
+
+            document.getElementById('deletePopup')
+                .classList.add('active');
+            document.body.classList.add('modal-open');
+
+            document.getElementById('deletePopupText')
+                .innerText = message;
+
+            deleteFunction = callback;
+            deleteId = id;
+        }
+
+        function closeDeletePopup() {
+
+            document.getElementById('deletePopup')
+                .classList.remove('active');
+
+            deleteFunction = null;
+            deleteId = null;
+        }
+
+        function confirmDeleteAction() {
+
+            if (deleteFunction) {
+                deleteFunction(deleteId);
+            }
+
+            closeDeletePopup();
+        }
+
+        async function checkNotifications() {
+
+            if (!currentUser || currentUser.role === 'admin')
+                return;
+
+            const { data, error } = await supabaseClient
+                .from('notifications')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('id', { ascending: false });
+
+            if (error || !data) return;
+
+            if (data.length > 0) {
+
+                const latest = data[0];
+
+                if (
+                    localStorage.getItem('lastNotif') != latest.id
+                ) {
+
+                    showNotification(
+                        latest.message,
+                        latest.type
+                    );
+
+                    localStorage.setItem(
+                        'lastNotif',
+                        latest.id
+                    );
+                }
+            }
+        }
+
+        function viewLeave(id) {
+
+            let leave = leaves.find(l => l.id == id);
+
+            if (!leave) return;
+
+            let emp = employees.find(e => e.id == leave.userId);
+
+            let statusClass = '';
+
+            if (leave.status === 'approved') {
+                statusClass = 'status-approved';
+            }
+            else if (leave.status === 'rejected') {
+                statusClass = 'status-rejected';
+            }
+            else {
+                statusClass = 'status-pending';
+            }
+
+            document.getElementById('leaveViewContent').innerHTML = `
+
+    <div class="leave-view-card">
+
+        <div class="leave-top">
+
+            <div class="leave-avatar">
+                ${emp ? emp.name.charAt(0).toUpperCase() : 'U'}
+            </div>
+
+            <div>
+                <h2>
+                    ${emp ? emp.name : 'Unknown'}
+                </h2>
+
+                <p>
+                    Employee Leave Details
+                </p>
+            </div>
+
+        </div>
+
+        <div class="leave-info-grid">
+
+            <div class="leave-info-box">
+                <span>From Date</span>
+                <h4>${leave.fromDate}</h4>
+            </div>
+
+            <div class="leave-info-box">
+                <span>To Date</span>
+                <h4>${leave.toDate}</h4>
+            </div>
+
+            <div class="leave-info-box">
+                <span>Status</span>
+
+                <div class="status-badge ${statusClass}">
+                    ${leave.status}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="leave-reason-box">
+
+            <h3>Reason</h3>
+
+            <p>
+                ${leave.reason}
+            </p>
+
+        </div>
+
+    </div>
+    `;
+
+            document.getElementById('viewLeaveModal')
+                .classList.add('active');
+        }
+
+        function closeLeaveView() {
+
+            document.getElementById(
+                'viewLeaveModal'
+            ).classList.remove('active');
+        }
+
+        function renderTimesheetUI() {
+            var tsDiv = document.getElementById('timesheetUI');
+            if (!tsDiv) return;
+
+            if (currentUser.role === 'admin') {
+                var rows = '';
+                for (var i = 0; i < workHours.length; i++) {
+                    var w = workHours[i];
+                    var empName = w.userId;
+                    for (var j = 0; j < employees.length; j++) {
+                        if (employees[j].id === w.userId) { empName = employees[j].name; break; }
+                    }
+                    var taskName = 'N/A';
+                    for (var j = 0; j < tasks.length; j++) {
+                        if (tasks[j].id === w.taskId) { taskName = tasks[j].title; break; }
+                    }
+                    rows += `
+<tr>
+
+<td>${empName}</td>
+
+<td>${taskName}</td>
+
+<td>${w.date}</td>
+
+<td>${w.startTime || '-'}</td>
+<td>${w.endTime || '-'}</td>
+<td>${w.hours} hrs</td>
+
+<td>${w.description}</td>
+
+<td>
+    <div class="action-buttons">
+
+        <button class="action-btn view-btn"
+            onclick="viewWorkHour(${w.id})">
+
+            <i class="fas fa-eye"></i>
+        </button>
+
+        <button class="action-btn edit-btn"
+            onclick="editWorkHour(${w.id})">
+
+            <i class="fas fa-edit"></i>
+        </button>
+
+        <button class="action-btn delete-btn"
+            onclick="deleteWorkHour(${w.id})">
+
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+</td>
+
+</tr>
+`;
+
+
+                }
+                tsDiv.innerHTML = '<h4>All Work Hours</h4><div style="overflow-x:auto"><table><thead><tr><th>Employee</th><th>Task</th><th>Date</th><th>Start</th><th>End</th><th>Hours</th><th>Description</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+            } else {
+                var myRows = '';
+                for (var i = 0; i < workHours.length; i++) {
+                    if (workHours[i].userId === currentUser.id) {
+                        var taskName = 'N/A';
+                        for (var j = 0; j < tasks.length; j++) {
+                            if (tasks[j].id === workHours[i].taskId) { taskName = tasks[j].title; break; }
+                        }
+                        myRows += `
+
+<tr>
+
+    <td>${taskName}</td>
+
+    <td>${workHours[i].date}</td>
+
+    <td>${workHours[i].startTime || '-'}</td>
+
+    <td>${workHours[i].endTime || '-'}</td>
+
+    <td>${workHours[i].hours} hrs</td>
+
+    <td>${workHours[i].description}</td>
+
+    <td>
+
+        <div class="action-buttons">
+
+            <button class="action-btn view-btn"
+                onclick="viewWorkHour(${workHours[i].id})">
+
+                <i class="fas fa-eye"></i>
+            </button>
+
+            <button class="action-btn edit-btn"
+                onclick="editWorkHour(${workHours[i].id})">
+
+                <i class="fas fa-edit"></i>
+            </button>
+
+            <button class="action-btn delete-btn"
+                onclick="deleteWorkHour(${workHours[i].id})">
+
+                <i class="fas fa-trash"></i>
+            </button>
+
+        </div>
+
+    </td>
+
+</tr>
+`;
+                    }
+                }
+                tsDiv.innerHTML = `
+
+<div class="work-options">
+
+    <select id="liveTaskSelect"></select>
+
+    <div id="liveTimerDisplay">
+        00:00:00
+    </div>
+
+    <button class="btn-primary"
+        id="startStopTimerBtn"
+        onclick="toggleLiveTimer()">
+
+        Start Timer
+    </button>
+
+    <button class="btn-primary" id="logWorkBtn">
+
+        <i class="fas fa-plus"></i>
+
+        Add Work Hours
+
+    </button>
+
+</div>
+
+<div style="margin-top:1rem; overflow-x:auto">
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Project</th>
+                <th>Date</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Hours</th>
+                <th>Description</th>
+    <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            ${myRows}
+
+        </tbody>
+
+    </table>
+
+</div>
+`;
+                fillLiveTaskDropdown();
+                updateTaskDropdownForEmployee();
+
+                const openTimerBtn =
+                    document.getElementById('openTimerBtn');
+
+                if (openTimerBtn) {
+
+                    openTimerBtn.addEventListener('click', () => {
+
+                        document.getElementById('timerCard')
+                            .style.display = 'block';
+
+
+
+                    });
+
+                }
+
+                const workHoursBtn = document.getElementById('logWorkBtn');
+
+                if (workHoursBtn) {
+
+                    workHoursBtn.addEventListener('click', function () {
+
+                        updateTaskDropdownForEmployee();
+
+                        document.getElementById('workHoursModal')
+                            .classList.add('active');
+
+                    });
+
+                }
+                '<div style="margin-top:1rem; overflow-x:auto"><table><thead><tr><th>Task</th><th>Date</th><th>Hours</th><th>Description</th></tr></thead><tbody>' + myRows + '</tbody></table></div>';
+                var logBtn = document.getElementById('logWorkBtn');
+                if (logBtn) {
+                    logBtn.addEventListener('click', function () {
+                        updateTaskDropdownForEmployee();
+                        document.getElementById('workHoursModal').classList.add('active');
+                    });
+                }
+            }
+        }
+
+        function viewWorkHour(id) {
+
+            let w = workHours.find(x => x.id == id);
+
+            if (!w) {
+                showNotification('Work entry not found', 'error');
+                return;
+            }
+
+            let emp =
+                employees.find(e => e.id == w.userId);
+
+            let task =
+                tasks.find(t => t.id == w.taskId);
+
+            document.getElementById('viewWorkContent')
+                .innerHTML = `
+
+    <div class="leave-view-card">
+
+        <div class="leave-top">
+
+            <div class="leave-avatar">
+                ${emp ? emp.name.charAt(0).toUpperCase() : 'U'}
+            </div>
+
+            <div>
+
+                <h2>
+                    ${emp ? emp.name : 'Unknown'}
+                </h2>
+
+                <p>
+                    Work Hour Details
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="leave-info-grid">
+
+            <div class="leave-info-box">
+
+                <span>Task</span>
+
+                <h4>
+                    ${task ? task.title : 'N/A'}
+                </h4>
+
+            </div>
+
+            <div class="leave-info-box">
+
+                <span>Date</span>
+
+                <h4>
+                    ${w.date}
+                </h4>
+
+            </div>
+
+            <div class="leave-info-box">
+
+                <span>Total Hours</span>
+
+                <h4>
+                    ${w.hours} Hours
+                </h4>
+
+            </div>
+
+        </div>
+
+        <div class="leave-reason-box">
+
+            <h3>Description</h3>
+
+            <p>
+                ${w.description}
+            </p>
+
+        </div>
+
+    </div>
+    `;
+
+            document.getElementById('viewWorkModal')
+                .classList.add('active');
+        }
+
+        function closeWorkView() {
+
+            document.getElementById('viewWorkModal')
+                .classList.remove('active');
+        }
+
+        function editWorkHour(id) {
+
+            let w = workHours.find(x => x.id === id);
+
+            if (!w) return;
+
+            document.getElementById('editWorkId').value =
+                w.id;
+
+            document.getElementById('editWorkDate').value =
+                w.date;
+
+            document.getElementById('editWorkStartTime').value =
+                w.startTime || '';
+
+            document.getElementById('editWorkEndTime').value =
+                w.endTime || '';
+
+            document.getElementById('editWorkHours').value =
+                w.hours;
+
+            document.getElementById('editWorkDescription').value =
+                w.description;
+
+            // PROJECT DROPDOWN
+            const select =
+                document.getElementById('editWorkTask');
+
+            select.innerHTML =
+                '<option value="">Select Project</option>';
+
+            tasks.forEach(task => {
+
+                let projectName =
+                    task.projectName || 'Project';
+
+                select.innerHTML += `
+            <option value="${task.id}">
+                ${projectName}
+            </option>
+        `;
+            });
+
+            select.value = w.taskId;
+
+            document.getElementById('editWorkModal')
+                .classList.add('active');
+
+            document.body.classList.add('modal-open');
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Delete this employee? This will remove all their data.')) {
+                var newEmployees = [];
+                for (var i = 0; i < employees.length; i++) {
+                    if (employees[i].id !== id) newEmployees.push(employees[i]);
+                }
+                employees = newEmployees;
+
+                var newProjects = [];
+                for (var i = 0; i < projects.length; i++) {
+                    if (projects[i].assignedTo !== id) newProjects.push(projects[i]);
+                }
+                projects = newProjects;
+
+                var newTasks = [];
+                for (var i = 0; i < tasks.length; i++) {
+                    if (tasks[i].assignedTo !== id) newTasks.push(tasks[i]);
+                }
+                tasks = newTasks;
+
+                var newLeaves = [];
+                for (var i = 0; i < leaves.length; i++) {
+                    if (leaves[i].userId !== id) newLeaves.push(leaves[i]);
+                }
+                leaves = newLeaves;
+
+                var newWorkHours = [];
+                for (var i = 0; i < workHours.length; i++) {
+                    if (workHours[i].userId !== id) newWorkHours.push(workHours[i]);
+                }
+                workHours = newWorkHours;
+
+                showNotification('Employee ' + id + ' deleted', 'success');
+                refreshUI();
+            }
+        }
+
+        function toggleLiveTimer() {
+
+            const btn =
+                document.getElementById('startStopTimerBtn');
+
+            const taskId =
+                document.getElementById('liveTaskSelect').value;
+
+            if (!liveTimerInterval) {
+
+                if (!taskId) {
+
+                    showNotification(
+                        'Select Project First',
+                        'error'
+                    );
+
+                    return;
+                }
+
+                selectedTaskId = taskId;
+
+                timerStartTime = new Date();
+
+                elapsedSeconds = 0;
+
+                liveTimerInterval = setInterval(() => {
+
+                    elapsedSeconds++;
+
+                    updateLiveTimerDisplay();
+
+                }, 1000);
+
+                btn.innerText = 'Stop Timer';
+
+            } else {
+
+                clearInterval(liveTimerInterval);
+
+                liveTimerInterval = null;
+
+                btn.innerText = 'Start Timer';
+
+                const modal =
+                    document.getElementById('timerDescriptionModal');
+
+                if (modal) {
+
+                    modal.classList.add('active');
+
+                } else {
+
+                    console.log('Modal not found');
+
+                }
+            }
+        }
+
+        function updateLiveTimerDisplay() {
+
+            const hrs =
+                String(Math.floor(elapsedSeconds / 3600))
+                    .padStart(2, '0');
+
+            const mins =
+                String(Math.floor((elapsedSeconds % 3600) / 60))
+                    .padStart(2, '0');
+
+            const secs =
+                String(elapsedSeconds % 60)
+                    .padStart(2, '0');
+
+            document.getElementById(
+                'liveTimerDisplay'
+            ).innerText = `${hrs}:${mins}:${secs}`;
+        }
+
+        async function saveLiveTimerWork() {
+
+            const description =
+                document.getElementById(
+                    'timerWorkDescription'
+                ).value;
+
+            if (!description) {
+
+                showNotification(
+                    'Enter Description',
+                    'error'
+                );
+
+                return;
+            }
+
+            const endTime = new Date();
+
+            const totalHours =
+                (elapsedSeconds / 3600).toFixed(2);
+
+            const { error } = await supabaseClient
+                .from('work_hours')
+                .insert([{
+
+                    user_id: Number(currentUser.id),
+
+                    task_id: Number(selectedTaskId),
+
+                    date: new Date()
+                        .toISOString()
+                        .split('T')[0],
+
+                    start_time:
+                        timerStartTime
+                            .toLocaleTimeString(),
+
+                    end_time:
+                        endTime
+                            .toLocaleTimeString(),
+
+                    hours: Number(totalHours),
+
+                    description: description
+
+                }]);
+
+            if (!error) {
+
+                showNotification(
+                    'Work Saved!',
+                    'success'
+                );
+
+                closeTimerModal();
+
+                document.getElementById(
+                    'timerWorkDescription'
+                ).value = '';
+
+                document.getElementById(
+                    'liveTimerDisplay'
+                ).innerText = '00:00:00';
+
+                fetchWorkHours();
+
+            } else {
+
+                showNotification(
+                    error.message,
+                    'error'
+                );
+            }
+        }
+
+        function closeTimerModal() {
+
+            document.getElementById(
+                'timerDescriptionModal'
+            ).classList.remove('active');
+        }
+
+
+        function editAttendance(id) {
+
+            editingAttendanceId = id;
+
+            let att = attendances.find(a => a.id == id);
+
+            if (!att) return;
+
+            let time = att.time || "09:00";
+
+            // agar AM/PM format ho to convert karo
+            let d = new Date('1970-01-01 ' + time);
+
+            let hrs =
+                d.getHours().toString().padStart(2, '0');
+
+            let mins =
+                d.getMinutes().toString().padStart(2, '0');
+
+            document.getElementById('editAttendanceTime').value =
+                hrs + ':' + mins;
+
+            document.getElementById('editAttendanceModal')
+                .classList.add('active');
+        }
+
+        async function addProject() {
+            const name = document.getElementById('projectName').value;
+            const assignedTo = document.getElementById('projectAssignTo').value;
+            const dueDate = document.getElementById('projectDueDate').value;
+
+            if (!name || !assignedTo || !dueDate) {
+                showNotification('Fill all fields', 'error');
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('projects')
+                .insert([{
+                    name,
+                    assigned_to: parseInt(assignedTo),  // ✅ FIX
+                    due_date: dueDate,
+                    status: 'Active'
+                }]);
+
+            if (!error) {
+                showNotification('Project created!', 'success');
+                addNotification('New project created');
+
+                document.getElementById('projectName').value = '';
+                document.getElementById('projectAssignTo').value = '';
+                document.getElementById('projectDueDate').value = '';
+
+                document.getElementById('projectModal').classList.remove('active');
+
+                await fetchProjects();
+            } else {
+                console.error(error);
+                showNotification(error.message, 'error');
+            }
+        }
+
+        function switchLeaveTab(type) {
+
+            document.querySelectorAll('.leaveTabBtn')
+                .forEach(btn => btn.classList.remove('active'));
+
+            if (type === 'pending') {
+
+                document.getElementById(
+                    'pendingLeaveSection'
+                ).style.display = 'block';
+
+                document.getElementById(
+                    'allLeaveSection'
+                ).style.display = 'none';
+
+                document.querySelectorAll('.leaveTabBtn')[0]
+                    .classList.add('active');
+
+            } else {
+
+                document.getElementById(
+                    'pendingLeaveSection'
+                ).style.display = 'none';
+
+                document.getElementById(
+                    'allLeaveSection'
+                ).style.display = 'block';
+
+                document.querySelectorAll('.leaveTabBtn')[1]
+                    .classList.add('active');
+            }
+        }
+
+        async function updateWorkHour() {
+
+            let id =
+                document.getElementById('editWorkId').value;
+
+            let taskId =
+                document.getElementById('editWorkTask').value;
+
+            let date =
+                document.getElementById('editWorkDate').value;
+
+            let startTime =
+                document.getElementById('editWorkStartTime').value;
+
+            let endTime =
+                document.getElementById('editWorkEndTime').value;
+
+            let hours =
+                document.getElementById('editWorkHours').value;
+
+            let description =
+                document.getElementById('editWorkDescription').value;
+
+            const { error } = await supabaseClient
+                .from('work_hours')
+                .update({
+
+                    task_id: Number(taskId),
+
+                    date: date,
+
+                    start_time: startTime,
+
+                    end_time: endTime,
+
+                    hours: Number(hours),
+
+                    description: description
+
+                })
+                .eq('id', id);
+
+            if (!error) {
+
+                showNotification(
+                    'Updated Successfully',
+                    'success'
+                );
+
+                document.getElementById('editWorkModal')
+                    .classList.remove('active');
+
+                document.body.classList.remove('modal-open');
+                fetchWorkHours();
+
+            } else {
+
+                showNotification(
+                    error.message,
+                    'error'
+                );
+            }
+        }
+
+        async function updateAttendance() {
+
+            let time =
+                document.getElementById('editAttendanceTime').value;
+
+            const { error } = await supabaseClient
+                .from('attendance')
+                .update({
+                    time: time
+                })
+                .eq('id', editingAttendanceId);
+
+            if (!error) {
+
+                showNotification(
+                    'Attendance Updated!',
+                    'success'
+                );
+
+                document.getElementById('editAttendanceModal')
+                    .classList.remove('active');
+
+                fetchAttendance();
+
+            } else {
+
+                showNotification(error.message, 'error');
+
+            }
+        }
+
+        function deleteWorkHour(id) {
+
+            openDeletePopup(
+                'Delete this work entry?',
+                async function (workId) {
+
+                    const { error } = await supabaseClient
+                        .from('work_hours')
+                        .delete()
+                        .eq('id', workId);
+
+                    if (!error) {
+
+                        showNotification(
+                            'Deleted Successfully',
+                            'success'
+                        );
+
+                        fetchWorkHours();
+
+                    } else {
+
+                        showNotification(
+                            error.message,
+                            'error'
+                        );
+                    }
+
+                },
+                id
+            );
+        }
+
+        function deleteAttendance(id) {
+
+            deletingAttendanceId = id;
+
+            document.getElementById(
+                'deleteAttendanceModal'
+            ).classList.add('active');
+        }
+        // TASK CREATE
+        async function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const projectName = document.getElementById('taskProject').value;
+            const assignedTo = document.getElementById('taskAssignTo').value;
+
+            if (!title || !projectName || !assignedTo) {
+                showNotification('Fill all fields', 'error');
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('tasks')
+                .insert([{
+                    title: title,
+                    project_name: projectName,
+                    assigned_to: parseInt(assignedTo),
+                    status: 'Pending',
+                    hours: 0   // ✅ FIX
+                }]);
+
+            if (!error) {
+                showNotification('Task created!', 'success');
+                addNotification('New task assigned');
+
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskProject').value = '';
+                document.getElementById('taskAssignTo').value = '';
+
+                document.getElementById('taskModal').classList.remove('active');
+
+                await fetchTasks();
+            } else {
+                console.error(error);
+                showNotification(error.message, 'error');
+            }
+        }
+
+        async function confirmDeleteAttendance() {
+
+            const { error } = await supabaseClient
+                .from("attendance")
+                .delete()
+                .eq("id", deletingAttendanceId);
+
+            if (!error) {
+
+                showNotification(
+                    "Attendance Deleted",
+                    "success"
+                );
+
+                closeAttendanceDeleteModal();
+
+                fetchAttendance();
+
+            } else {
+
+                showNotification(
+                    error.message,
+                    "error"
+                );
+
+            }
+        }
+
+        function closeAttendanceDeleteModal() {
+
+            document.getElementById(
+                'deleteAttendanceModal'
+            ).classList.remove('active');
+        }
+
+        async function fetchTasks() {
+            const { data, error } = await supabaseClient.from('tasks').select('*');
+            if (error) return;
+
+            tasks = data.map(t => ({
+                id: t.id,
+                title: t.title,
+                projectName: t.project_name,
+                assignedTo: Number(t.assigned_to),
+                status: t.status
+            }));
+
+            refreshUI();
+        }
+
+        async function fetchAttendance() {
+            const { data, error } = await supabaseClient
+                .from('attendance')
+                .select('*');
+
+            attendances = (data || []).map(item => ({
+                id: item.id,
+                userId: Number(item.user_id),
+                date: item.date,
+                time: item.time
+            }));
+
+            refreshUI();
+        }
+
+        async function fetchLeaves() {
+            const { data } = await supabaseClient
+                .from('leaves')
+                .select('*');
+
+            leaves = (data || []).map(item => ({
+                id: item.id,
+                userId: Number(item.user_id),
+                fromDate: item.from_date,
+                toDate: item.to_date,
+                reason: item.reason,
+                status: item.status
+            }));
+
+            refreshUI();
+        }
+
+        async function fetchWorkHours() {
+
+            let { data, error } = await supabaseClient
+                .from('work_hours')
+                .select('*');
+
+            if (error) {
+                console.log(error);
+                return;
+            }
+
+            workHours = data.map(w => ({
+                id: w.id,
+                userId: Number(w.user_id),
+                taskId: Number(w.task_id),
+
+                date: w.date,
+
+                startTime: w.start_time,
+                endTime: w.end_time,
+
+                hours: Number(w.hours),
+
+                description: w.description
+            }));
+
+            if (currentUser && currentUser.role !== 'admin') {
+
+                data = data.filter(item =>
+                    Number(item.user_id) === Number(currentUser.id)
+                );
+
+            }
+
+            refreshUI();
+        }
+
+        function deleteTask(id) {
+
+            openDeletePopup(
+                'Delete this task?',
+                async function (taskId) {
+
+                    const { error } = await supabaseClient
+                        .from('tasks')
+                        .delete()
+                        .eq('id', taskId);
+
+                    if (!error) {
+
+                        showNotification(
+                            'Task deleted',
+                            'success'
+                        );
+
+                        fetchTasks();
+
+                    } else {
+                        showNotification(
+                            error.message,
+                            'error'
+                        );
+                    }
+
+                },
+                id
+            );
+        }
+
+        function editProject(id) {
+
+            let proj = projects.find(p => p.id == id);
+
+            if (!proj) return;
+
+            document.getElementById('editProjectId').value = proj.id;
+            document.getElementById('editProjectName').value = proj.name;
+            document.getElementById('editProjectDueDate').value = proj.dueDate;
+
+            // employee dropdown fill
+            let dropdown = document.getElementById('editProjectAssignTo');
+
+            dropdown.innerHTML = '<option value="">Select Employee</option>';
+
+            employees.forEach(emp => {
+                dropdown.innerHTML += `
+            <option value="${emp.id}">
+                ${emp.name}
+            </option>
+        `;
+            });
+
+            dropdown.value = proj.assignedTo;
+
+            document.getElementById('editProjectModal')
+                .classList.add('active');
+        }
+
+        async function updateProject() {
+
+            let id = document.getElementById('editProjectId').value;
+
+            let name = document.getElementById('editProjectName').value;
+
+            let assignedTo =
+                document.getElementById('editProjectAssignTo').value;
+
+            let dueDate =
+                document.getElementById('editProjectDueDate').value;
+
+            if (!name || !assignedTo || !dueDate) {
+                showNotification("Fill all fields", "error");
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('projects')
+                .update({
+                    name: name,
+                    assigned_to: Number(assignedTo),
+                    due_date: dueDate
+                })
+                .eq('id', id);
+
+            if (!error) {
+
+                showNotification('Project updated!', 'success');
+                addNotification('Project updated');
+
+
+                document.getElementById('editProjectModal')
+                    .classList.remove('active');
+
+                fetchProjects();
+
+            } else {
+
+                console.log(error);
+                showNotification(error.message, 'error');
+            }
+        }
+
+        document.getElementById('closeEditModal')
+            ?.addEventListener('click', () => {
+                document.getElementById('editTaskModal')
+                    .classList.remove('active');
+            });
+
+        function deleteProject(id) {
+
+            openDeletePopup(
+                'Delete this project?',
+                async function (projectId) {
+
+                    const { error } = await supabaseClient
+                        .from('projects')
+                        .delete()
+                        .eq('id', projectId);
+
+                    if (!error) {
+
+                        showNotification(
+                            'Project deleted',
+                            'success'
+                        );
+
+                        await fetchProjects();
+
+                    } else {
+
+                        showNotification(
+                            error.message,
+                            'error'
+                        );
+                    }
+
+                },
+                id
+            );
+        }
+
+        function openEditTaskModal(id) {
+            editingTaskId = parseInt(id);
+            var task = null;
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === editingTaskId) { task = tasks[i]; break; }
+            }
+            if (task) {
+                document.getElementById('editTaskStatus').value = task.status;
+                document.getElementById('editTaskModal').classList.add('active');
+            }
+        }
+
+        async function submitLeave() {
+
+            var fromDate = document.getElementById('leaveFrom').value;
+            var toDate = document.getElementById('leaveTo').value;
+            var reason = document.getElementById('leaveReason').value;
+
+            if (!fromDate || !toDate || !reason) {
+                showNotification('Fill all fields', 'error');
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('leaves')
+                .insert([{
+                    user_id: Number(currentUser.id),
+                    from_date: fromDate,
+                    to_date: toDate,
+                    reason: reason,
+                    status: 'pending'
+                }]);
+
+            if (!error) {
+
+                showNotification('Leave Applied Successfully', 'success');
+
+                document.getElementById('leaveModal').classList.remove('active');
+
+                document.getElementById('leaveFrom').value = '';
+                document.getElementById('leaveTo').value = '';
+                document.getElementById('leaveReason').value = '';
+
+                fetchLeaves();
+
+            } else {
+                showNotification(error.message, 'error');
+            }
+        }
+
+        async function logWorkHours() {
+
+            var taskId =
+                document.getElementById('workTaskSelect').value;
+
+            var date =
+                document.getElementById('workDate').value;
+
+            var startTime =
+                document.getElementById('workStartTime').value;
+
+            var endTime =
+                document.getElementById('workEndTime').value;
+
+            var description =
+                document.getElementById('workDescription').value;
+
+            if (
+                !taskId ||
+                !date ||
+                !startTime ||
+                !endTime ||
+                !description
+            ) {
+
+                showNotification(
+                    'Please fill all fields',
+                    'error'
+                );
+
+                return;
+            }
+
+            // HOURS CALCULATION
+            const start =
+                new Date(`1970-01-01T${startTime}`);
+
+            const end =
+                new Date(`1970-01-01T${endTime}`);
+
+            const totalHours =
+                ((end - start) / (1000 * 60 * 60)).toFixed(2);
+
+            if (totalHours <= 0) {
+
+                showNotification(
+                    'End time must be greater than start time',
+                    'error'
+                );
+
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from('work_hours')
+                .insert([{
+
+                    user_id: Number(currentUser.id),
+
+                    task_id: Number(taskId),
+
+                    date: date,
+
+                    start_time: startTime,
+
+                    end_time: endTime,
+
+                    hours: Number(totalHours),
+
+                    description: description
+
+                }]);
+
+            if (!error) {
+
+                showNotification(
+                    'Work Hours Saved!',
+                    'success'
+                );
+
+                document
+                    .getElementById('workHoursModal')
+                    .classList.remove('active');
+
+                // CLEAR INPUTS
+                document.getElementById('workDate').value = '';
+                document.getElementById('workStartTime').value = '';
+                document.getElementById('workEndTime').value = '';
+                document.getElementById('workDescription').value = '';
+
+                fetchWorkHours();
+
+            } else {
+
+                console.log(error);
+
+                showNotification(
+                    error.message,
+                    'error'
+                );
+            }
+        }
+
+        function updateTimerButtons(isRunning) {
+
+            const startBtn = document.getElementById('startLiveTimer');
+            const stopBtn = document.getElementById('stopLiveTimer');
+
+            if (!startBtn || !stopBtn) return;
+
+            if (isRunning) {
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-block';
+            } else {
+                startBtn.style.display = 'inline-block';
+                stopBtn.style.display = 'none';
+            }
+        }
+
+        async function updateTaskStatus() {
+
+            if (editingTaskId !== null) {
+
+                const newStatus =
+                    document.getElementById('editTaskStatus').value;
+
+                const { error } = await supabaseClient
+                    .from("tasks")
+                    .update({
+                        status: newStatus
+                    })
+                    .eq("id", editingTaskId);
+
+                if (!error) {
+
+                    tasks = tasks.map(task =>
+                        task.id === editingTaskId
+                            ? { ...task, status: newStatus }
+                            : task
+                    );
+
+                    showNotification(
+                        'Task updated!',
+                        'success'
+                    );
+
+                    document.getElementById('editTaskModal')
+                        .classList.remove('active');
+
+                    await fetchTasks();
+
+                } else {
+
+                    showNotification(
+                        error.message,
+                        'error'
+                    );
+                }
+            }
+
+            refreshUI();
+        }
+
+        async function fetchProjects() {
+            const { data, error } = await supabaseClient.from('projects').select('*');
+            if (error) return;
+
+            projects = data.map(p => ({
+                id: p.id,
+                name: p.name,
+                assignedTo: Number(p.assigned_to),
+                dueDate: p.due_date,
+                status: p.status
+            }));
+
+            updateProjectDropdown();
+
+            refreshUI(); // ✅ MUST
+        }
+
+        async function handleLogin() {
+
+            console.log("Login clicked");
+
+            const userVal = document.getElementById('loginUsername').value.trim();
+            const passVal = document.getElementById('loginPassword').value.trim();
+
+            if (!userVal || !passVal) {
+                showNotification('Please enter credentials', 'error');
+                return;
+            }
+
+            // ADMIN LOGIN
+            let adminPassword = localStorage.getItem("adminPass") || "admin123";
+
+            if (userVal === "admin@gmail.com" && passVal === adminPassword) {
+                currentUser = {
+                    id: "admin",
+                    name: "Administrator",
+                    role: "admin",
+                    suspended: false
+                };
+
+                await finalizeLogin("Welcome Admin!");
+                return;
+            }
+
+            // EMPLOYEE LOGIN
+            const result = await supabaseClient
+                .from("employees")
+                .select("*")
+                .eq("email", userVal)
+                .eq("password", passVal)
+                .single();
+
+            const employeeData = result.data;
+            const error = result.error;
+
+            if (error || !employeeData) {
+                showNotification("Invalid Login Credentials!", "error");
+                return;
+            }
+
+            let isSuspended =
+                (employeeData.status || "")
+                    .toString()
+                    .trim()
+                    .toLowerCase() === "suspended";
+
+            currentUser = {
+                ...employeeData,
+                id: Number(employeeData.id),
+                role: "employee",
+                suspended: isSuspended
+            };
+
+            await finalizeLogin("Welcome " + employeeData.name + "!");
+        }
+
+
+        function updateEmployeeDropdowns() {
+            const projectDropdown = document.getElementById('projectAssignTo');
+            const taskDropdown = document.getElementById('taskAssignTo');
+
+            if (projectDropdown) {
+                projectDropdown.innerHTML = '<option value="">Select Employee</option>';
+
+                employees.forEach(emp => {
+                    projectDropdown.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+                });
+            }
+
+            if (taskDropdown) {
+                taskDropdown.innerHTML = '<option value="">Select Employee</option>';
+
+                employees.forEach(emp => {
+                    taskDropdown.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+                });
+            }
+        }
+
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://xszvjlunkbuiarbdhhzh.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzenZqbHVua2J1aWFyYmRoaHpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4OTcxMzEsImV4cCI6MjA5MTQ3MzEzMX0.Jgm-tPDbx2RFmNUobGtCqIR6ynr-Oui3RGC532_mia0';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function finalizeLogin(msg) {
+
+            if (currentUser.suspended && currentUser.role === "employee") {
+                showSuspendedUI();
+                return;
+            }
+
+            document.getElementById('loginWrapper').style.display = 'none';
+            document.getElementById('appWrapper').style.display = 'block';
+
+            loadNavbar();
+
+            setTimeout(() => {
+                const pic = document.getElementById('profileAvatar');
+                const dropPic = document.getElementById('dropdownAvatar');
+
+                let img = currentUser.role === 'admin'
+                    ? '../images/admin.png'
+                    : '../images/user.png';
+
+                pic.src = img;
+                dropPic.src = img;
+
+            }, 200);
+
+            await Promise.all([
+                fetchAttendance(),
+                fetchLeaves(),
+                fetchWorkHours(),
+                fetchNotifications()
+            ]);
+
+            showTab('dashboard');
+            renderNotificationList();
+            updateNotificationBadge();
+            showNotification(msg, 'success');
+            setupRealtime();
+            if (liveStatusInterval) {
+                clearInterval(liveStatusInterval);
+            }
+
+            liveStatusInterval = setInterval(checkLiveStatus, 3000);
+            setInterval(checkNotifications, 3000);
+        }
+
+        function logout() {
+            currentUser = null;
+
+            document.getElementById('appWrapper').style.display = 'none';
+            document.getElementById('loginWrapper').style.display = 'flex';
+
+            // Clear fields
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+
+            // Force remove remembered values
+            document.getElementById('loginUsername').setAttribute('value', '');
+            document.getElementById('loginPassword').setAttribute('value', '');
+
+            showNotification('Logged out successfully', 'success');
+            clearInterval(liveStatusInterval);
+        }
+
+        async function saveEmployee() {
+            const name = document.getElementById('empName').value;
+            const email = document.getElementById('empEmail').value;
+            const password = document.getElementById('empPassword').value;
+
+            if (!name || !email || !password) {
+
+                showNotification(
+                    'Fill all fields',
+                    'error'
+                );
+
+                return;
+            }
+
+            // VALID EMAIL CHECK
+            const emailPattern =
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email)) {
+
+                showNotification(
+                    'Enter valid email address',
+                    'error'
+                );
+
+                return;
+            }
+
+             const { data: existingUser } =
+        await supabaseClient
+            .from('employees')
+            .select('id')
+            .eq('email', email)
+            .single();
+
+    if (existingUser) {
+
+        showNotification(
+            'Email already exists',
+            'error'
+        );
+
+        return;
+    }
+
+            const { error } = await supabaseClient
+                .from('employees')
+                .insert([{
+                    name,
+                    email,
+                    password,
+                    role: 'Employee',
+                    status: 'active'
+                }]);
+
+            if (!error) {
+
+                showNotification('Employee added!', 'success');
+                addNotification('New employee added');
+
+                // 🔥 input clear karo
+                document.getElementById('empName').value = '';
+                document.getElementById('empEmail').value = '';
+                document.getElementById('empPassword').value = '';
+
+                // modal close
+                document.getElementById('employeeModal').classList.remove('active');
+
+                fetchEmployees();
+
+            } else {
+                showNotification(error.message, 'error');
+            }
+        }
+
+        function editEmployee(id) {
+
+            let emp = employees.find(e => e.id == id);
+
+            document.getElementById('editEmpId').value = emp.id;
+            document.getElementById('editEmpName').value = emp.name;
+            document.getElementById('editEmpEmail').value = emp.email;
+            document.getElementById('editEmpPassword').value = emp.password;
+
+            document.getElementById('editEmployeeModal').classList.add('active');
+        }
+
+        function closeEditEmp() {
+            document.getElementById('editEmployeeModal').classList.remove('active');
+        }
+
+        async function updateEmployee() {
+
+            let id = document.getElementById("editEmpId").value;
+            let name = document.getElementById("editEmpName").value;
+            let email = document.getElementById("editEmpEmail").value;
+            let password = document.getElementById("editEmpPassword").value;
+
+            await supabaseClient
+                .from("employees")
+                .update({
+                    name,
+                    email,
+                    password
+                })
+                .eq("id", id);
+
+            fetchEmployees();
+            closeEditEmp();
+            showNotification("Updated", "success");
+        }
+
+        async function fetchEmployees() {
+            const { data, error } = await supabaseClient
+                .from('employees')
+                .select('*');
+
+            if (error) {
+                showNotification(error.message, 'error');
+                return;
+            }
+
+            employees = data
+                .map(emp => ({
+                    ...emp,
+                    id: Number(emp.id)
+                }))
+                .sort((a, b) => a.id - b.id);
+
+            updateEmployeeDropdowns();
+
+            refreshUI();
+        }
+
+        let deleteEmpId = null;
+
+        function askDeleteEmployee(id) {
+            deleteEmpId = id;
+            document.getElementById("deleteModal").classList.add("active");
+        }
+
+        async function deleteDbEmployee() {
+
+            let id = deleteEmpId;
+
+            await supabaseClient.from("projects").delete().eq("assigned_to", id);
+            await supabaseClient.from("tasks").delete().eq("assigned_to", id);
+            await supabaseClient.from("leaves").delete().eq("user_id", id);
+            await supabaseClient.from("work_hours").delete().eq("user_id", id);
+            await supabaseClient.from("attendance").delete().eq("user_id", id);
+
+            // 🔥 employee delete
+            await supabaseClient
+                .from("employees")
+                .delete()
+                .eq("id", id);
+
+            document.getElementById("deleteModal").classList.remove("active");
+
+            // 🔥 IMPORTANT PART
+            await Promise.all([
+                fetchEmployees(),
+                fetchProjects(),
+                fetchTasks(),
+                fetchAttendance(),
+                fetchLeaves(),
+                fetchWorkHours()
+            ]);
+
+            showNotification("Employee & all data deleted", "success");
+        }
+
+        function confirmDeleteEmployee() {
+            deleteDbEmployee();
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("deleteModal").classList.remove("active");
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(s => s.style.display = 'none');
+            const section = document.getElementById(tabId + 'Section');
+            if (section) section.style.display = 'block';
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const activeNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+            if (activeNav) activeNav.classList.add('active');
+        }
+
+        function loadNavbar() {
+            const container = document.getElementById('navContainer');
+            const isAdmin = currentUser.role.toLowerCase() === 'admin';
+
+            container.innerHTML = `
+        <div class="nav-item active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i><span> Dashboard</span></div>
+        ${isAdmin ? '<div class="nav-item" data-tab="employee"><i class="fas fa-users"></i><span> Employees</span></div>' : ''}
+        <div class="nav-item" data-tab="projects"><i class="fas fa-project-diagram"></i><span> Projects</span></div>
+        <div class="nav-item" data-tab="tasks"><i class="fas fa-tasks"></i><span> Tasks</span></div>
+        <div class="nav-item" data-tab="attendance"><i class="fas fa-calendar-check"></i><span> Attendance</span></div>
+        <div class="nav-item" data-tab="leave"><i class="fas fa-umbrella-beach"></i><span> Leaves</span></div>
+        <div class="nav-item" data-tab="timesheet"><i class="fas fa-clock"></i><span> Work Hours</span></div>
+    `;
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function () { showTab(this.getAttribute('data-tab')); });
+            });
+        }
+
+        function setupRealtime() {
+
+            // EMPLOYEES
+            supabaseClient
+                .channel('employees-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'employees'
+                    },
+                    () => {
+                        fetchEmployees();
+                    }
+                )
+                .subscribe();
+
+            // PROJECTS
+            supabaseClient
+                .channel('projects-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'projects'
+                    },
+                    () => {
+                        fetchProjects();
+                    }
+                )
+                .subscribe();
+
+            // TASKS
+            supabaseClient
+                .channel('tasks-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'tasks'
+                    },
+                    () => {
+                        fetchTasks();
+                    }
+                )
+                .subscribe();
+
+            // ATTENDANCE
+            supabaseClient
+                .channel('attendance-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'attendance'
+                    },
+                    () => {
+                        fetchAttendance();
+                    }
+                )
+                .subscribe();
+
+            // LEAVES
+            supabaseClient
+                .channel('leaves-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'leaves'
+                    },
+                    () => {
+                        fetchLeaves();
+                    }
+                )
+                .subscribe();
+
+            // WORK HOURS
+            supabaseClient
+                .channel('workhours-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'work_hours'
+                    },
+                    () => {
+                        fetchWorkHours();
+                    }
+                )
+                .subscribe();
+
+            // NOTIFICATIONS
+            supabaseClient
+                .channel('notifications-channel')
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'notifications'
+                    },
+                    () => {
+                        checkNotifications();
+                    }
+                )
+                .subscribe();
+        }
+
+        window.onload = async function () {
+
+            await Promise.all([
+                fetchEmployees(),
+                fetchProjects(),
+                fetchTasks()
+            ]);
+
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark');
+            }
+
+            // 🔐 Auth Buttons
+            document.getElementById('loginBtn')?.addEventListener('click', handleLogin);
+            document.getElementById('logoutBtn')?.addEventListener('click', logout);
+
+            // 👨‍💼 Employee
+            document.getElementById('saveEmployeeBtn')?.addEventListener('click', saveEmployee);
+
+            // 📁 Project
+            document.getElementById('saveProjectBtn')?.addEventListener('click', addProject);
+
+            // ✅ Task
+            document.getElementById('saveTaskBtn')?.addEventListener('click', addTask);
+
+            // 📝 Leave
+            document.getElementById('submitLeaveBtn')?.addEventListener('click', submitLeave);
+
+            // ⏱ Work Hours
+            document.getElementById('saveWorkHoursBtn')?.addEventListener('click', logWorkHours);
+
+            // 🔄 Task Status
+            document.getElementById('updateTaskStatusBtn')?.addEventListener('click', updateTaskStatus);
+
+            // 🌙 Theme Toggle
+            document.getElementById('darkModeToggle')?.addEventListener('click', function () {
+                document.body.classList.toggle('dark');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            });
+
+            // 📦 Modal Setup
+            function setupModal(btnId, modalId, closeId) {
+                document.getElementById(btnId)?.addEventListener('click', () => {
+                    document.getElementById(modalId).classList.add('active');
+                });
+
+                document.getElementById(closeId)?.addEventListener('click', () => {
+                    document.getElementById(modalId).classList.remove('active');
+                });
+            }
+
+            setupModal('createEmployeeBtn', 'employeeModal', 'closeEmpModal');
+            setupModal('addProjectBtn', 'projectModal', 'closeProjectModal');
+            setupModal('addTaskBtn', 'taskModal', 'closeTaskModal');
+
+            document.getElementById('closeLeaveModal')?.addEventListener('click', () => {
+                document.getElementById('leaveModal').classList.remove('active');
+            });
+
+            document.getElementById('closeWorkModal')?.addEventListener('click', () => {
+                document.getElementById('workHoursModal').classList.remove('active');
+            });
+
+            document.getElementById('closeEditModal')?.addEventListener('click', () => {
+                document.getElementById('editTaskModal').classList.remove('active');
+            });
+
+            // 🔍 Search
+            document.getElementById('empSearch')?.addEventListener('input', refreshUI);
+            document.getElementById('projectSearch')?.addEventListener('input', refreshUI);
+            document.getElementById('taskSearch')?.addEventListener('input', refreshUI);
+
+            // 👤 Profile & Notification
+            const profileBtn = document.getElementById('profileBtn');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const bell = document.getElementById('notificationBell');
+            const notifPanel = document.getElementById('notificationPanel');
+
+            if (profileBtn) {
+                profileBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    profileDropdown?.classList.toggle('show');
+                    notifPanel?.classList.remove('show');
+                });
+            }
+
+            if (bell) {
+                bell.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    notifPanel?.classList.toggle('show');
+                    profileDropdown?.classList.remove('show');
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                if (
+                    notifPanel &&
+                    bell &&
+                    !notifPanel.contains(e.target) &&
+                    !bell.contains(e.target)
+                ) {
+                    notifPanel.classList.remove('show');
+                }
+            });
+
+            document.querySelectorAll('.modal-close')
+                .forEach(btn => {
+
+                    btn.addEventListener('click', function () {
+
+                        this.closest('.modal')
+                            .classList.remove('active');
+
+                    });
+
+                });
+
+            document.getElementById('closeEditProjectModal')
+                ?.addEventListener('click', () => {
+
+                    document.getElementById('editProjectModal')
+                        .classList.remove('active');
+
+                });
+
+            document.getElementById('closeEditModal')?.addEventListener('click', () => {
+                document.getElementById('editTaskModal').classList.remove('active');
+            });
+
+            if (currentUser) {
+                refreshUI();
+            }
+
+            const startBtn = document.getElementById("startLiveTimer");
+            const stopBtn = document.getElementById("stopLiveTimer");
+
+            if (startBtn) startBtn.addEventListener("click", startLiveTimer);
+            if (stopBtn) stopBtn.addEventListener("click", stopLiveTimer);
+        };
+
+        function startLiveTimer() {
+
+            liveStartTime = new Date();
+
+            liveSeconds = 0;
+
+            liveInterval = setInterval(() => {
+
+                liveSeconds++;
+
+                let hrs = Math.floor(liveSeconds / 3600);
+                let min = Math.floor((liveSeconds % 3600) / 60);
+                let sec = liveSeconds % 60;
+
+                document.getElementById("liveTimerDisplay").innerText =
+                    `${hrs.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+
+            }, 1000);
+
+            updateTimerButtons(true);
+        }
+
+     async function addNotification(message) {
+
+    console.log("Notification Saving:", message);
+
+    const { data, error } = await supabaseClient
+        .from('notifications')
+        .insert([{
+            title: message
+        }])
+        .select();
+
+    console.log(data);
+    console.log(error);
+
+    if (error) {
+
+        console.log(error);
+
+        showNotification(
+            error.message,
+            'error'
+        );
+
+    } else {
+
+        await fetchNotifications();
+    }
+}
+
+async function loadNotifications() {
+
+    const { data, error } = await supabaseClient
+        .from('notifications')
+        .select('*')
+        .order('id', { ascending: false });
+
+    if (error) {
+        console.log(error);
+        return;
+    }
+
+    let html = '';
+
+    data.forEach(notif => {
+
+        html += `
+            <div class="notif-item">
+                ${notif.message}
+            </div>
+        `;
+    });
+
+    document.getElementById('notifList').innerHTML = html;
+}
+
+async function addNotification(message, type = 'info') {
+
+    const { data, error } = await supabaseClient
+        .from('notifications')
+        .insert([
+            {
+                message: message,
+                type: type
+            }
+        ])
+        .select();
+
+    console.log(data, error);
+
+    if (!error) {
+        loadNotifications();
+    }
+}
+
+        async function fetchNotifications() {
+
+            const { data, error } = await supabaseClient
+                .from('notifications')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.log(error);
+                return;
+            }
+
+            notifications = data || [];
+
+            renderNotificationList();
+            updateNotificationBadge();
+        }
+
+        async function stopLiveTimer() {
+
+            clearInterval(liveInterval);
+
+            let endTime = new Date();
+
+            let taskId = document.getElementById("liveTaskSelect").value;
+
+            if (!taskId) {
+                showNotification("Select project first", "error");
+                return;
+            }
+
+            let totalSeconds =
+                Math.floor((endTime - liveStartTime) / 1000);
+
+            let hrs =
+                Math.floor(totalSeconds / 3600);
+
+            let mins =
+                Math.floor((totalSeconds % 3600) / 60);
+
+            let secs =
+                totalSeconds % 60;
+
+            let formattedTime =
+                `${hrs.toString().padStart(2, '0')}:` +
+                `${mins.toString().padStart(2, '0')}:` +
+                `${secs.toString().padStart(2, '0')}`;
+
+            if (totalHours <= 0) {
+                showNotification("Invalid time", "error");
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from("work_hours")
+                .insert([{
+                    user_id: Number(currentUser.id),
+                    task_id: Number(taskId),
+                    date: new Date().toISOString().split('T')[0],
+                    start_time: liveStartTime.toTimeString().slice(0, 8),
+                    end_time: endTime.toTimeString().slice(0, 8),
+                    hours: formattedTime,
+                    description: "Live Timer Work"
+                }]);
+
+            if (!error) {
+
+                showNotification("Live timer saved!", "success");
+
+                fetchWorkHours();
+
+            } else {
+                console.log(error);
+                showNotification(error.message, "error");
+            }
+
+            updateTimerButtons(false);
+            liveStartTime = null;
+        }
+
+        function showSuspendedUI() {
+
+            document.getElementById('loginWrapper').style.display = 'none';
+            document.getElementById('appWrapper').style.display = 'block';
+
+            document.getElementById('navContainer').innerHTML = `
+        <div style="padding:20px;color:red;font-weight:700;">
+            ⚠ Suspended Account
+        </div>
+    `;
+
+            document.getElementById('mainContent').innerHTML = `
+        <div style="padding:30px;text-align:center;">
+            
+            <h2 style="color:red;">
+                Your account has been temporarily suspended by the administrator.
+            </h2>
+
+            <p style="margin-top:15px;">
+                You are currently unable to access the system.
+            </p>
+
+            <p>
+                If you believe this is a mistake, please contact your HR or system administrator.
+            </p>
+
+            <div style="margin-top:20px;font-weight:600;">
+                HR Email: <a href="mailto:HR@email.com">HR@email.com</a>
+            </div>
+
+        </div>
+    `;
+        }
+
+        function fillLiveTaskDropdown() {
+
+            const select =
+                document.getElementById('liveTaskSelect');
+
+            if (!select) return;
+
+            select.innerHTML =
+                '<option value="">Select Project</option>';
+
+            tasks.forEach(task => {
+
+                if (
+                    Number(task.assignedTo) ===
+                    Number(currentUser.id)
+                ) {
+
+                    const project = projects.find(
+                        p =>
+                            p.id === task.projectId ||
+                            p.name === task.projectName
+                    );
+
+                    select.innerHTML += `
+                <option value="${task.id}">
+                    ${project ? project.name : task.projectName}
+                </option>
+            `;
+                }
+            });
+        }
+
+        function fillLiveTaskDropdown() {
+
+            const select = document.getElementById('liveTaskSelect');
+            if (!select) return;
+
+            select.innerHTML = '<option value="">Select Project</option>';
+
+            tasks.forEach(task => {
+
+                if (Number(task.assignedTo) === Number(currentUser.id)) {
+
+                    const project = projects.find(
+                        p => p.id === task.projectId || p.name === task.projectName
+                    );
+
+                    select.innerHTML += `
+                <option value="${task.id}">
+                    ${project ? project.name : task.projectName}
+                </option>
+            `;
+                }
+            });
+        }
+    </script>
+
+    <div class="modal" id="timerDescriptionModal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h3>Work Description</h3>
+
+                <button class="modal-close" onclick="closeTimerModal()">
+
+                    ✖
+                </button>
+
+            </div>
+
+            <textarea id="timerWorkDescription" placeholder="Enter work details">
+        </textarea>
+
+            <button class="btn-primary" onclick="saveLiveTimerWork()">
+
+                Save Work
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="modal" id="editAttendanceModal">
+
+        <div class="modal-content">
+
+            <button class="modal-close"
+                onclick="document.getElementById('editAttendanceModal').classList.remove('active')">
+                ✖
+            </button>
+
+            <h3>Edit Time</h3>
+
+            <input type="time" id="editAttendanceTime">
+
+            <button class="btn-primary" onclick="updateAttendance()">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+</body>
+
+</html>`
